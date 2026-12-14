@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<!-- © Декабрь. 2026 г. Любовь Чужинова. «Контрольная работа по окружающему миру». Все права защищены. -->
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Контрольная работа: Окружающий мир, 3 класс</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
+        .game-scene { display: flex; width: 100%; height: 100%; align-items: stretch; }
+        .canvas-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; background: #3a7a2a; }
+        .canvas-wrapper canvas { width: 100%; height: 100%; object-fit: cover; background: transparent; }
+        .right-panel { 
+            width: calc(30% + 260px); height: 100vh; margin: 0; background: #fdf5e6; flex-shrink: 0; 
+            box-shadow: -5px 0 30px rgba(0,0,0,0.15); display: flex; flex-direction: column;
+            padding: 20px; overflow: hidden; position: relative;
+            border: 3px solid #2e8b57;
+            border-radius: 12px;
+            font-family: Arial, sans-serif;
+        }
+        header { text-align: center; margin-bottom: 15px; z-index: 10; position: relative; }
+        header h1 { font-size: 2rem; color: #006400; font-weight: bold; margin-bottom: 10px; font-family: Arial, sans-serif; }
+        
+        .header-emoji {
+            font-size: 2.8rem;
+            vertical-align: middle;
+            display: inline-block;
+            line-height: 1;
+            margin: 0 5px;
+        }
+
+        #progress-counter { 
+            font-size: 1.6rem; color: #DC143C; font-weight: bold; background: #e8f5e9; padding: 10px; border-radius: 8px; 
+            font-family: Arial, sans-serif;
+        }
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; z-index: 10; position: relative; padding-right: 5px; }
+        .page { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.3s ease; font-family: Arial, sans-serif; height: 100%; }
+        .page.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h2 { font-size: 2rem; color: #006400; font-weight: bold; text-align: center; font-family: Arial, sans-serif; }
+        h3 { font-size: 1.5rem; color: #006400; font-weight: bold; text-align: left; font-family: Arial, sans-serif; margin-bottom: 5px; }
+        .theme-text { color: #3E2723 !important; font-weight: bold; }
+        
+        .instruction-text { 
+            color: #00008B; font-weight: bold; font-size: 1.5rem; line-height: 1.4; margin: 8px 0; font-family: Arial, sans-serif; 
+        }
+        
+        label { display: flex; align-items: center; margin: 8px 0; cursor: pointer; font-size: 1.3rem; font-family: Arial, sans-serif; }
+        p { font-size: 1.2rem; font-family: Arial, sans-serif; }
+        
+        input[type="checkbox"], input[type="radio"] {
+            width: 22px; height: 22px; margin-right: 12px; cursor: pointer; 
+            vertical-align: middle; accent-color: #2196F3; flex-shrink: 0;
+        }
+        
+        .answer-line, .inline-line, .write-line {
+            background: transparent; border: none; border-bottom: 2px solid #000;
+            font-size: 1.3rem; font-family: Arial, sans-serif; outline: none; color: #000; 
+        }
+        .answer-line { width: 100%; resize: none; padding: 4px 0; }
+        .inline-line { display: inline-block; padding: 2px 4px; }
+        .inline-line:focus, .answer-line:focus, .write-line:focus { border-bottom-color: #00008B; }
+        
+        .buttons { display: flex; gap: 15px; margin-top: 5px; justify-content: center; flex-wrap: wrap; z-index: 10; position: relative; }
+        button { 
+            padding: 12px 24px; border: none; border-radius: 8px; font-size: 1.3rem; font-weight: bold; 
+            cursor: pointer; transition: transform 0.1s, background 0.2s; font-family: Arial, sans-serif;
+        }
+        button:active { transform: scale(0.98); }
+        .check-btn { background: #4CAF50; color: white; }
+        .check-btn:hover { background: #45a049; }
+        .next-btn { background: #2196F3; color: white; }
+        .next-btn:hover { background: #1e88e5; }
+        .next-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .pdf-btn { background: #c62828; color: white; font-size: 1.4rem; padding: 16px 32px; }
+        .pdf-btn:hover { background: #b71c1c; }
+        .pdf-btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .feedback { 
+            margin-top: 10px; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1.2rem; display: none; z-index: 10; position: relative; font-family: Arial, sans-serif;
+        }
+        .feedback.correct { background: #e8f5e9; color: #2e7d32; border: 2px solid #2e7d32; }
+        .feedback.incorrect { background: #ffebee; color: #c62828; border: 2px solid #c62828; }
+        .checked input, .checked textarea, .checked select { pointer-events: none; opacity: 0.6; background: #f5f5f5; }
+        .checked .check-btn { display: none; }
+        .checked .next-btn { display: inline-block; }
+        
+        .result-box { text-align: center; padding: 20px; background: #e8f5e9; border-radius: 12px; border: 3px solid #006400; z-index: 10; position: relative; }
+        .result-score { font-size: 2rem; color: #006400; font-weight: bold; font-family: Arial, sans-serif; margin: 15px 0; }
+        .result-message { font-size: 1.4rem; color: #006400; font-weight: bold; font-family: Arial, sans-serif; line-height: 1.4; margin-top: 15px; }
+        
+        .flower-container { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+        .flower { position: absolute; bottom: -50px; font-size: 2.5rem; animation: rise linear infinite; }
+        @keyframes rise { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+        .error-msg { color: #ff0000; font-weight: bold; text-align: center; display: none; margin-top: 10px; font-size: 1.2rem; font-family: Arial, sans-serif; }
+
+        .copyright-footer {
+            text-align: center; font-size: 13px; color: #666; padding: 8px 10px 10px 10px; line-height: 1.3; font-family: Arial, sans-serif;
+        }
+
+        .big-word { font-size: 1.5rem; font-weight: bold; }
+        .big-list-word { font-size: 1.4rem; font-weight: bold; color: #333; }
+        .big-instruction { font-size: 1.4rem; font-weight: bold; }
+
+        .panel-footer {
+            text-align: center;
+            font-size: 12em; 
+            margin-top: auto;
+            padding: 10px 0 0 0;
+            color: #333;
+            line-height: 1;
+        }
+
+        .write-lines { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        /* ИСПРАВЛЕНИЕ: text-align: center выравнивает вписанный текст по центру столбца */
+        .write-line { height: 36px; width: 100%; padding: 4px 8px; font-size: 1.3rem; text-align: center; }
+
+        .sign-circle {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border: 2px solid #000; border-radius: 50%;
+            font-size: 1.5rem; font-weight: bold; margin-left: 10px;
+            cursor: pointer; user-select: none; font-family: Arial, sans-serif; background: #fff; flex-shrink: 0;
+        }
+        .sign-circle.active-plus { background: #c8e6c9; color: #2e7d32; }
+        .sign-circle.active-minus { background: #ffcdd2; color: #c62828; }
+
+        .compact-labels label { margin: 6px 0; }
+
+        .task-column-header {
+            font-size: 1.4rem;
+            text-align: center;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 1024px) { .right-panel { width: 40%; } header h1 { font-size: 1.6rem; } }
+        @media (max-width: 860px) { .right-panel { width: 320px; padding: 15px; } }
+        @media (max-width: 768px) {
+            .game-scene { flex-direction: column; overflow-y: auto; }
+            .canvas-wrapper { height: 40vh; min-height: 300px; }
+            .right-panel { width: 100%; height: auto; min-height: 60vh; overflow-y: visible; }
+        }
+        @media (max-width: 600px) { 
+            .right-panel { padding: 10px; } header h1 { font-size: 1.4rem; }
+            button { width: 100%; margin-bottom: 5px; } .buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-scene">
+        <div class="canvas-wrapper"><canvas id="sceneCanvas" width="1280" height="720"></canvas></div>
+        <div class="right-panel">
+            <header>
+                <h1><span class="header-emoji">👩‍💻</span> Мир вокруг — наш учебник! <span class="header-emoji">🧑‍💻</span></h1>
+                <div id="progress-counter" aria-live="polite">Из 22 заданий верно выполнено 0</div>
+            </header>
+            <main id="test-container" role="main">
+                <section class="page active" data-page="1" aria-label="Регистрация">
+                    <h2 style="font-size: 2rem;">Регистрация</h2>
+                    <label for="student-name" style="font-size: 1.4rem; display: block;">Фамилия, имя:</label>
+                    <input type="text" id="student-name" autocomplete="off" placeholder="Например: Иванов Иван" style="font-size: 1.4rem; width: 100%; padding: 10px; margin-bottom: 10px;">
+                    <p id="name-error" class="error-msg">Напиши полностью фамилию и имя!</p>
+                    <div class="buttons">
+                        <button class="next-btn" onclick="startTest()" style="font-size: 1.4rem;">Начать решать</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="2" aria-label="Задание 1">
+                    <h3>Задание 1 <span class="theme-text">Тема: «Бактерии»</span></h3>
+                    <p class="instruction-text">Отметь верные утверждения:</p>
+                    <label><input type="checkbox" name="t1" value="1"> Бактерии могут жить почти везде, включая землю, воду и помещения.</label>
+                    <label><input type="checkbox" name="t1" value="1"> Некоторые бактерии помогают нам переваривать пищу в кишечнике.</label>
+                    <label><input type="checkbox" name="t1" value="0"> Все бактерии опасны для человека.</label>
+                    <label><input type="checkbox" name="t1" value="1"> Бактерии помогают природе, разлагая мёртвые растения.</label>
+                    <label><input type="checkbox" name="t1" value="0"> Бактерии могут жить только в грязных местах.</label>
+                    <label><input type="checkbox" name="t1" value="0"> Люди не используют бактерии в медицине.</label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask1()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="3" aria-label="Задание 2">
+                    <h3>Задание 2 <span class="theme-text">Тема: «Бактерии»</span></h3>
+                    <p class="instruction-text">В переводе с греческого языка слово «бактерия» означает:</p>
+                    <label><input type="radio" name="t2" value="0"> <span class="big-word">спиралька</span></label>
+                    <label><input type="radio" name="t2" value="1"> <span class="big-word">палочка</span></label>
+                    <label><input type="radio" name="t2" value="0"> <span class="big-word">шарик</span></label>
+                    <label><input type="radio" name="t2" value="0"> <span class="big-word">ленточка</span></label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(3, 'radio', 't2', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="4" aria-label="Задание 3">
+                    <h3>Задание 3 <span class="theme-text">Тема: «Бактерии»</span></h3>
+                    <p class="instruction-text">Какие первые организмы появились на Земле?</p>
+                    <label><input type="radio" name="t3" value="0"> <span class="big-word">динозавры</span></label>
+                    <label><input type="radio" name="t3" value="0"> <span class="big-word">растения</span></label>
+                    <label><input type="radio" name="t3" value="0"> <span class="big-word">рыбы</span></label>
+                    <label><input type="radio" name="t3" value="1"> <span class="big-word">бактерии</span></label>
+                    <label><input type="radio" name="t3" value="0"> <span class="big-word">птицы</span></label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(4, 'radio', 't3', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="5" aria-label="Задание 4">
+                    <h3>Задание 4 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Прочитай список растений. Распредели их по группам, вписывая названия под заголовки.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; font-size: 1.2rem; margin-top: 10px;">
+                        <div><strong class="task-column-header">Кормят</strong>
+                            <div class="write-lines">
+                                <input type="text" class="write-line" data-group="kormyat">
+                                <input type="text" class="write-line" data-group="kormyat">
+                                <input type="text" class="write-line" data-group="kormyat">
+                            </div>
+                        </div>
+                        <div><strong class="task-column-header">Лечат</strong>
+                            <div class="write-lines">
+                                <input type="text" class="write-line" data-group="lechit">
+                                <input type="text" class="write-line" data-group="lechit">
+                                <input type="text" class="write-line" data-group="lechit">
+                            </div>
+                        </div>
+                        <div><strong class="task-column-header">Одевают</strong>
+                            <div class="write-lines">
+                                <input type="text" class="write-line" data-group="odevayut">
+                                <input type="text" class="write-line" data-group="odevayut">
+                                <input type="text" class="write-line" data-group="odevayut">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="big-list-word" style="margin-top: 15px; text-align: center;">Список: рожь, подорожник, хлопчатник, морская капуста, папоротник, ромашка, тюльпан, бамбук, борщевик, крапива, лён.</p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask4()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="6" aria-label="Задание 5">
+                    <h3>Задание 5 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Отметь рисунки, на которых изображены растения, чьи корни являются корнеплодами:</p>
+                    <div style="display: flex; gap: 25px; flex-wrap: wrap; justify-content: center; margin-top: 15px;">
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🍇</span><input type="checkbox" name="t5" value="0"></label>
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🧅</span><input type="checkbox" name="t5" value="1"></label>
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🥒</span><input type="checkbox" name="t5" value="0"></label>
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🍅</span><input type="checkbox" name="t5" value="0"></label>
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🥕</span><input type="checkbox" name="t5" value="1"></label>
+                        <label style="text-align: center; display: flex; flex-direction: column; align-items: center;"><span style="font-size: 5em;">🥔</span><input type="checkbox" name="t5" value="1"></label>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask5()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="7" aria-label="Задание 6">
+                    <h3>Задание 6 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Отметь верные утверждения:</p>
+                    <div class="compact-labels">
+                        <label><input type="checkbox" name="t6" value="1"> Растения очищают воздух от пыли, копоти, мелких твёрдых частиц.</label>
+                        <label><input type="checkbox" name="t6" value="1"> Из растений изготавливают лекарства, производят ткани и строительный материал.</label>
+                        <label><input type="checkbox" name="t6" value="0"> Все растения ядовитые, вредят здоровью человека, а их корни разрушают склоны оврагов.</label>
+                        <label><input type="checkbox" name="t6" value="1"> Растения преграждают путь ветрам, смягчают жару, ослабляют зимнюю стужу.</label>
+                        <label><input type="checkbox" name="t6" value="0"> Растения – сорняки приносят пользу огородам, полям и садам.</label>
+                        <label><input type="checkbox" name="t6" value="1"> Отмершие остатки растений превращают в перегной и улучшают состояние почвы.</label>
+                        <label><input type="checkbox" name="t6" value="0"> Люди не используют растения в медицине.</label>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask6()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="8" aria-label="Задание 7">
+                    <h3>Задание 7 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Закончи высказывание. Наука о растениях называется …</p>
+                    <label><input type="radio" name="t7" value="0"> <span class="big-word">экологией</span></label>
+                    <label><input type="radio" name="t7" value="1"> <span class="big-word">ботаникой</span></label>
+                    <label><input type="radio" name="t7" value="0"> <span class="big-word">биологией</span></label>
+                    <label><input type="radio" name="t7" value="0"> <span class="big-word">зоологией</span></label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(8, 'radio', 't7', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="9" aria-label="Задание 8">
+                    <h3>Задание 8 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Какие три условия нужны семени для прорастания?</p>
+                    <label><input type="radio" name="t8" value="0"> <span class="big-word">Воздух, свет, удобрения</span></label>
+                    <label><input type="radio" name="t8" value="0"> <span class="big-word">Вода, свет, почва</span></label>
+                    <label><input type="radio" name="t8" value="0"> <span class="big-word">Свет, тепло, почва</span></label>
+                    <label><input type="radio" name="t8" value="1"> <span class="big-word">Вода, воздух, подходящая температура</span></label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(9, 'radio', 't8', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="10" aria-label="Задание 9">
+                    <h3>Задание 9 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Расположи по порядку этапы прорастания и развития растения:</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 1.4rem; font-weight: bold;">
+                        <label>созревание новых семян <select data-correct="5" style="margin-left: 15px;"><option value="">...</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                        <label>цветение <select data-correct="4" style="margin-left: 15px;"><option value="">...</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                        <label>набухание семени <select data-correct="1" style="margin-left: 15px;"><option value="">...</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                        <label>развитие листьев <select data-correct="3" style="margin-left: 15px;"><option value="">...</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                        <label>появление корешка <select data-correct="2" style="margin-left: 15px;"><option value="">...</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask9()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="11" aria-label="Задание 10">
+                    <h3>Задание 10 <span class="theme-text">Тема: «Растения»</span></h3>
+                    <p class="instruction-text">Прочитай список растений. Распредели их по группам, вписывая названия под заголовки.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 1.2rem; margin-top: 10px;">
+                        <div><strong class="task-column-header">Культурные растения</strong>
+                            <div class="write-lines">
+                                <input type="text" class="write-line" data-group="kult">
+                                <input type="text" class="write-line" data-group="kult">
+                                <input type="text" class="write-line" data-group="kult">
+                                <input type="text" class="write-line" data-group="kult">
+                            </div>
+                        </div>
+                        <div><strong class="task-column-header">Дикорастущие растения</strong>
+                            <div class="write-lines">
+                                <input type="text" class="write-line" data-group="dik">
+                                <input type="text" class="write-line" data-group="dik">
+                                <input type="text" class="write-line" data-group="dik">
+                                <input type="text" class="write-line" data-group="dik">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="big-list-word" style="margin-top: 15px; text-align: center;">Список: берёза, пшеница, яблоня, крапива, огурец, лён, одуванчик, подорожник.</p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask10()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="12" aria-label="Задание 11">
+                    <h3>Задание 11 <span class="theme-text">Тема: «Природа»</span></h3>
+                    <p class="instruction-text">В каждом слове буквы перепутаны. Поставь их в правильном порядке:</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 1.6rem; font-weight: bold;">
+                        <div>ИРРПАОД = <input type="text" class="inline-line" data-ans="природа" style="width:130px;"></div>
+                        <div>ОЗДУХВ = <input type="text" class="inline-line" data-ans="воздух" style="width:130px;"></div>
+                        <div>ВЧПАО = <input type="text" class="inline-line" data-ans="почва" style="width:130px;"></div>
+                        <div>ДВОА = <input type="text" class="inline-line" data-ans="вода" style="width:130px;"></div>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask11()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="13" aria-label="Задание 12">
+                    <h3>Задание 12 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Допиши предложения:</p>
+                    <p>А) Одноклеточные животные – это животные, которые <input type="text" class="inline-line" data-kw="одн,1,одна,клетк" style="width:200px;"></p>
+                    <p>Б) Многоклеточные животные – это животные, которые <input type="text" class="inline-line" data-kw="множеств,много,нескольк,клетк" style="width:200px;"></p>
+                    <p>В) Беспозвоночные животные – это животные, у которых <input type="text" class="inline-line" data-kw="нет позвоночник,отсутствует позвоночник,нет позвоночника" style="width:200px;"></p>
+                    <p>Г) Позвоночные животные – это животные, у которых <input type="text" class="inline-line" data-kw="есть позвоночник,имеется позвоночник" style="width:200px;"></p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask12()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="14" aria-label="Задание 13">
+                    <h3>Задание 13 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Узнай по описанию животное:</p>
+                    <p>А) «Тело состоит из одной клетки, двигается с помощью ложноножек». <input type="text" class="inline-line" data-kw="амёб,амеб" style="width:140px;"></p>
+                    <p>Б) «Есть позвоночник, гладкая кожа и длинные задние лапки, откладывает икру». <input type="text" class="inline-line" data-kw="лягушк,жаб" style="width:140px;"></p>
+                    <p>В) «Нет позвоночника, тело разделено на сегменты, живёт в почве». <input type="text" class="inline-line" data-kw="черв,червяк" style="width:140px;"></p>
+                    <p>Г) «Есть позвоночник, плавники и чешуя, живёт в воде». <input type="text" class="inline-line" data-kw="рыб" style="width:140px;"></p>
+                    <p>Д) «Это беспозвоночное морское животное. У него нет ног, зато есть щупальца с присосками. На голове большие глаза, а ещё он умеет менять окраску». <input type="text" class="inline-line" data-kw="кальмар" style="width:140px;"></p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask13()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="15" aria-label="Задание 14">
+                    <h3>Задание 14 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Правда или ложь. Нажми на кружок, чтобы поставить знак: «+» - верно, «−» - неверно.</p>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 1.2rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>1. У амёбы есть позвоночник.</span><span class="sign-circle" data-task="14_1" data-correct="minus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>2. Паук — многоклеточное беспозвоночное.</span><span class="sign-circle" data-task="14_2" data-correct="plus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>3. Рыба — одноклеточное существо.</span><span class="sign-circle" data-task="14_3" data-correct="minus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>4. Воробей — позвоночное, потому что у него есть скелет.</span><span class="sign-circle" data-task="14_4" data-correct="plus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>5. Маленькие животные всегда одноклеточные.</span><span class="sign-circle" data-task="14_5" data-correct="minus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>6. Лягушка — позвоночное животное, она живёт и в воде, и на суше.</span><span class="sign-circle" data-task="14_6" data-correct="plus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>7. У улитки есть внутренний скелет, как у человека.</span><span class="sign-circle" data-task="14_7" data-correct="minus" onclick="toggleSign(this)">?</span></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span>8. Бабочка — одноклеточное существо, потому что у неё лёгкие и тонкие крылья.</span><span class="sign-circle" data-task="14_8" data-correct="minus" onclick="toggleSign(this)">?</span></div>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask14()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="16" aria-label="Задание 15">
+                    <h3>Задание 15 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Отметь верные утверждения:</p>
+                    <div class="compact-labels">
+                        <label><input type="checkbox" name="t15" value="0"> Все животные вытаптывают и уничтожают растения.</label>
+                        <label><input type="checkbox" name="t15" value="1"> Животные рыхлят почву, обогащают её перегноем.</label>
+                        <label><input type="checkbox" name="t15" value="1"> Животные помогают «переезжать» растениям.</label>
+                        <label><input type="checkbox" name="t15" value="0"> Все животные нападают на человека и поэтому они опасны.</label>
+                        <label><input type="checkbox" name="t15" value="1"> Животные опыляют цветки.</label>
+                        <label><input type="checkbox" name="t15" value="0"> Животные наносят вред природе и уничтожают её.</label>
+                        <label><input type="checkbox" name="t15" value="1"> Животные очищают природу.</label>
+                    </div>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask15()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="17" aria-label="Задание 16">
+                    <h3>Задание 16 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Распредели животных по группам, вписывая их названия под нужные заголовки.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; font-size: 1.1rem; margin-top: 10px;">
+                        <div><strong>Одноклеточные</strong>
+                            <div class="write-lines"><input type="text" class="write-line" data-group="t16_1"><input type="text" class="write-line" data-group="t16_1"></div>
+                        </div>
+                        <div><strong>Многоклеточные</strong>
+                            <div class="write-lines"><input type="text" class="write-line" data-group="t16_2"><input type="text" class="write-line" data-group="t16_2"><input type="text" class="write-line" data-group="t16_2"><input type="text" class="write-line" data-group="t16_2"></div>
+                        </div>
+                        <div><strong>Позвоночные</strong>
+                            <div class="write-lines"><input type="text" class="write-line" data-group="t16_3"><input type="text" class="write-line" data-group="t16_3"></div>
+                        </div>
+                        <div><strong>Беспозвоночные</strong>
+                            <div class="write-lines"><input type="text" class="write-line" data-group="t16_4"><input type="text" class="write-line" data-group="t16_4"></div>
+                        </div>
+                    </div>
+                    <p class="big-list-word" style="margin-top: 15px; text-align: center;">Список: рыба, амёба, кальмар, крот, инфузория-туфелька, бабочка.</p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask16()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="18" aria-label="Задание 17">
+                    <h3>Задание 17 <span class="theme-text">Тема: «Насекомые»</span></h3>
+                    <p class="instruction-text">Насекомые – это животные, у которых …</p>
+                    <label><input type="radio" name="t17" value="1"> <span class="big-word">шесть ног</span></label>
+                    <label><input type="radio" name="t17" value="0"> <span class="big-word">восемь ног</span></label>
+                    <label><input type="radio" name="t17" value="0"> <span class="big-word">шесть крыльев</span></label>
+                    <label><input type="radio" name="t17" value="0"> <span class="big-word">огромные глаза</span></label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(18, 'radio', 't17', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="19" aria-label="Задание 18">
+                    <h3>Задание 18 <span class="theme-text">Тема: «Насекомые»</span></h3>
+                    <p class="big-instruction">Найди лишнее слово: комар, бабочка, муравей, жук, паук, стрекоза, кузнечик.</p>
+                    <p class="big-instruction">Лишнее слово: <input type="text" id="t18_word" class="inline-line" style="width:150px;"></p>
+                    <p class="big-instruction">Почему это слово лишнее? <input type="text" id="t18_reason" class="inline-line" style="width:260px;"></p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask18()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="20" aria-label="Задание 19">
+                    <h3>Задание 19 <span class="theme-text">Тема: «Насекомые»</span></h3>
+                    <p class="instruction-text" style="font-size: 1.5rem;">Напиши пропущенные слова «да» или «нет»:</p>
+                    <p style="font-size: 1.4rem;">1. Тело насекомых состоит из трёх отделов — <input type="text" class="inline-line" data-kw="да" style="width:110px;"></p>
+                    <p style="font-size: 1.4rem;">2. У насекомых четыре ноги — <input type="text" class="inline-line" data-kw="нет" style="width:110px;"></p>
+                    <p style="font-size: 1.4rem;">3. Брюшко с насечками — <input type="text" class="inline-line" data-kw="да" style="width:110px;"></p>
+                    <p style="font-size: 1.4rem;">4. У насекомых шесть крыльев — <input type="text" class="inline-line" data-kw="нет" style="width:110px;"></p>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask19()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="21" aria-label="Задание 20">
+                    <h3>Задание 20 <span class="theme-text">Тема: «Насекомые»</span></h3>
+                    <p class="instruction-text">Каково положительное влияние насекомых на жизнь растений? (Отметь верные ответы)</p>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="checkbox" name="t20" value="1"> Опыляют растения.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="checkbox" name="t20" value="0"> Повреждают органы растений.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="checkbox" name="t20" value="1"> Уничтожают вредителей.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="checkbox" name="t20" value="0"> Уничтожают больные растения.</label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask20()">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="22" aria-label="Задание 21">
+                    <h3>Задание 21 <span class="theme-text">Тема: «Животные»</span></h3>
+                    <p class="instruction-text">Какой главный признак у млекопитающих?</p>
+                    <label style="font-size: 1.4rem;"><input type="radio" name="t21" value="0"> Имеют жабры.</label>
+                    <label style="font-size: 1.4rem;"><input type="radio" name="t21" value="0"> Откладывают яйца в шишки.</label>
+                    <label style="font-size: 1.4rem;"><input type="radio" name="t21" value="1"> Кормят детёнышей молоком.</label>
+                    <label style="font-size: 1.4rem;"><input type="radio" name="t21" value="0"> Живут в воде.</label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(22, 'radio', 't21', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="23" aria-label="Задание 22">
+                    <h3>Задание 22 <span class="theme-text">Тема: «Классификация»</span></h3>
+                    <p class="instruction-text">Что такое классификация?</p>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="radio" name="t22" value="0"> Выращивание растений на грядке.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="radio" name="t22" value="1"> Объединение организмов в группы по общим признакам.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="radio" name="t22" value="0"> Наблюдение за животными в природе.</label>
+                    <label style="font-size: 1.4rem; font-weight: bold;"><input type="radio" name="t22" value="0"> Разделение животных по месту встречи.</label>
+                    <div class="feedback" role="status"></div>
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkTask(23, 'radio', 't22', '1')">Проверить задание</button>
+                        <button class="next-btn" onclick="nextTask()" disabled>Далее</button>
+                    </div>
+                </section>
+
+                <section class="page" data-page="24" aria-label="Результаты">
+                    <h2 style="font-size: 2rem;">Результаты работы</h2>
+                    <div class="result-box">
+                        <div id="final-score" class="result-score"></div>
+                        <div id="final-message" class="result-message"></div>
+                    </div>
+                    <div class="buttons" style="margin-top: 25px; flex-direction: column; align-items: center;">
+                        <button id="pdf-btn" class="pdf-btn" onclick="generatePDF()">📄 Отправка результата в PDF</button>
+                        <p style="color: #c62828; font-weight: bold; margin-top: 15px; font-size: 1.3rem;">Не забудь нажать на кнопку «Отправка результата в PDF»!</p>
+                    </div>
+                    <div id="flower-container" class="flower-container"></div>
+                </section>
+            </main>
+            <div class="panel-footer">👩🏻‍🎓🧑🏼‍🎓</div>
+            <div class="copyright-footer">
+                © Декабрь. 2026 г Любовь Чужинова. Все права защищены.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function normalizeText(text) { 
+            return text.toLowerCase().trim().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]/g, ''); 
+        }
+        function getConsonantSkeleton(text) { return text.toLowerCase().replace(/ё/g, 'е').replace(/[аеёиоуыэюяьъ\s]/g, ''); }
+        function levenshtein(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) matrix[i][j] = matrix[i - 1][j - 1];
+                    else matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+        function isRobustMatch(userVal, keywords) {
+            if (!userVal || userVal.trim() === '') return false;
+            const uNorm = normalizeText(userVal);
+            const uSkel = getConsonantSkeleton(userVal);
+            const userWords = userVal.toLowerCase().replace(/ё/g, 'е').split(/[\s,;.:\-()]+/).filter(w => w.length > 0);
+            for (let kw of keywords) {
+                const kNorm = normalizeText(kw);
+                const kSkel = getConsonantSkeleton(kw);
+                if (uNorm.includes(kNorm) || kNorm.includes(uNorm)) return true;
+                if (uSkel.length >= 3 && kSkel.length >= 3 && (uSkel.includes(kSkel) || kSkel.includes(uSkel))) return true;
+                const maxDist = kNorm.length <= 6 ? 1 : (kNorm.length <= 12 ? 2 : 3);
+                if (levenshtein(uNorm, kNorm) <= maxDist) return true;
+                const kwWords = kw.toLowerCase().replace(/ё/g, 'е').split(/[\s,;.:\-()]+/).filter(w => w.length > 0);
+                for (let uw of userWords) {
+                    for (let kwWord of kwWords) {
+                        const uwNorm = normalizeText(uw);
+                        const kwWordNorm = normalizeText(kwWord);
+                        if (uwNorm === kwWordNorm) return true;
+                        if (uwNorm.includes(kwWordNorm) || kwWordNorm.includes(uwNorm)) return true;
+                        const wordMaxDist = kwWordNorm.length <= 6 ? 1 : 2;
+                        if (levenshtein(uwNorm, kwWordNorm) <= wordMaxDist) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1280, H = 720;
+        let time = 0, animId = null;
+        const clouds = [{ x: 100, y: 20, w: 140, speed: 0.3 }, { x: 550, y: 40, w: 180, speed: 0.2 }, { x: 950, y: 15, w: 130, speed: 0.25 }];
+
+        function drawCloud(x, y, w) {
+            const h = w * 0.25;
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.shadowColor = 'rgba(0,0,0,0.05)'; ctx.shadowBlur = 15;
+            ctx.beginPath(); ctx.ellipse(x, y, w*0.35, h*0.6, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x - w*0.25, y + h*0.2, w*0.2, h*0.5, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x + w*0.25, y + h*0.15, w*0.2, h*0.5, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x - w*0.1, y - h*0.2, w*0.15, h*0.4, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x + w*0.1, y - h*0.15, w*0.15, h*0.4, 0, 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawTree(x, y, scale) {
+            ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - 8*scale, y, 16*scale, 100*scale);
+            ctx.shadowColor = '#2a5a2a'; ctx.shadowBlur = 20; ctx.fillStyle = '#3a8a3a';
+            ctx.beginPath(); ctx.arc(x, y - 30*scale, 70*scale, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#4a9a4a';
+            ctx.beginPath(); ctx.arc(x - 30*scale, y - 50*scale, 50*scale, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x + 30*scale, y - 50*scale, 50*scale, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#2a7a2a'; ctx.beginPath(); ctx.arc(x, y - 70*scale, 40*scale, 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawBush(x, y, scale) {
+            ctx.fillStyle = '#3a7a3a'; ctx.shadowBlur = 10; ctx.shadowColor = '#1a3a1a';
+            ctx.beginPath(); ctx.arc(x, y, 30*scale, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x - 20*scale, y + 10*scale, 25*scale, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x + 20*scale, y + 10*scale, 25*scale, 0, Math.PI*2); ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawBackpack(x, y, color) {
+            ctx.save(); ctx.translate(x, y); ctx.scale(1.5, 1.5); ctx.fillStyle = color;
+            ctx.fillRect(-16, -10, 5, 22); ctx.fillRect(11, -10, 5, 22);
+            ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(12, -16); ctx.quadraticCurveTo(14, -16, 14, -12); ctx.lineTo(14, 14);
+            ctx.quadraticCurveTo(14, 18, 10, 18); ctx.lineTo(-10, 18); ctx.quadraticCurveTo(-14, 18, -14, 14); ctx.lineTo(-14, -12);
+            ctx.quadraticCurveTo(-14, -16, -12, -16); ctx.fill();
+            ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.moveTo(-8, 2); ctx.lineTo(8, 2);
+            ctx.quadraticCurveTo(10, 2, 10, 5); ctx.lineTo(10, 14); ctx.quadraticCurveTo(10, 16, 8, 16); ctx.lineTo(-8, 16);
+            ctx.quadraticCurveTo(-10, 16, -10, 14); ctx.lineTo(-10, 5); ctx.quadraticCurveTo(-10, 2, -8, 2); ctx.fill();
+            ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -16, 6, Math.PI, 0); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawSchool(t) {
+            const sx = 380, sy = 110, sw = 520, sh = 340;
+            ctx.fillStyle = '#c49a6a'; ctx.shadowBlur = 0; ctx.fillRect(sx, sy, sw, sh);
+            ctx.strokeStyle = '#9a7a4a'; ctx.lineWidth = 2;
+            for (let i = 0; i < 12; i++) { const y = sy + 20 + i * 28; ctx.beginPath(); ctx.moveTo(sx+5, y); ctx.lineTo(sx+sw-5, y); ctx.stroke(); }
+            ctx.fillStyle = '#8a3a2a'; ctx.beginPath(); ctx.moveTo(sx-30, sy); ctx.lineTo(sx+sw/2, sy-110); ctx.lineTo(sx+sw+30, sy); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#5a2a1a'; ctx.fillRect(sx+sw/2-8, sy-110, 16, 12);
+
+            function drawWindow(wx, wy, ww, wh) {
+                ctx.fillStyle = '#87CEEB'; ctx.shadowBlur = 0; ctx.fillRect(wx, wy, ww, wh);
+                ctx.strokeStyle = '#5a3a2a'; ctx.lineWidth = 4; ctx.strokeRect(wx, wy, ww, wh);
+                ctx.beginPath(); ctx.moveTo(wx+ww/2, wy); ctx.lineTo(wx+ww/2, wy+wh); ctx.moveTo(wx, wy+wh/2); ctx.lineTo(wx+ww, wy+wh/2); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(wx+4, wy+4, 10, 10);
+            }
+            drawWindow(sx+40, sy+40, 80, 90); drawWindow(sx+160, sy+40, 80, 90); drawWindow(sx+280, sy+40, 80, 90); drawWindow(sx+400, sy+40, 80, 90);
+
+            ctx.fillStyle = '#f9f3d9'; ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText('Лесная школа', sx+sw/2, sy);
+
+            const classX = sx+20, classY = sy+40, classW = sw-40, classH = sh-80;
+            ctx.fillStyle = '#f0e8d0'; ctx.fillRect(classX, classY, classW, classH);
+            ctx.fillStyle = '#3E2723'; ctx.font = 'bold 36px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('Контрольная работа', classX + classW/2, classY + classH/2);
+
+            const desks = [{ x: classX+40, y: classY+190+75 }, { x: classX+40, y: classY+300+75 }, { x: classX+280, y: classY+190+75 }, { x: classX+280, y: classY+300+75 }];
+            const backpackColors = ['#ff4d4d', '#4d79ff', '#4dff4d', '#ffcc00'];
+
+            for (let i = 0; i < desks.length; i++) {
+                const dx = desks[i].x, dy = desks[i].y;
+                ctx.fillStyle = '#b88a4a'; ctx.fillRect(dx, dy, 120, 60);
+                ctx.fillStyle = '#9a7a3a'; ctx.fillRect(dx, dy-6, 120, 10);
+                ctx.fillStyle = '#6a4a2a'; ctx.fillRect(dx+8, dy+60, 12, 30); ctx.fillRect(dx+100, dy+60, 12, 30);
+                if (i%2===0) { ctx.fillStyle = '#c04040'; ctx.fillRect(dx+20, dy+10, 30, 20); ctx.fillStyle = '#4080c0'; ctx.fillRect(dx+55, dy+10, 30, 20); } 
+                else { ctx.fillStyle = '#40a060'; ctx.fillRect(dx+20, dy+10, 40, 18); }
+                let portX = (i<2) ? dx-30 : dx+130+9;
+                drawBackpack(portX, dy+50, backpackColors[i % backpackColors.length]);
+            }
+
+            const animalPositions = [{ x: desks[0].x+60, y: desks[0].y+40, type: 'hare', phase: 0 }, { x: desks[1].x+60, y: desks[1].y+40, type: 'bear', phase: 1.2 }, { x: desks[2].x+60, y: desks[2].y+40-26, type: 'fox', phase: 2.5 }];
+            const stumpOffsets = [30, 55, 50];
+
+            for (let i = 0; i < animalPositions.length; i++) {
+                const p = animalPositions[i];
+                ctx.font = '4em sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🪵', p.x, p.y + stumpOffsets[i]);
+            }
+            ctx.font = '4em sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🪵', desks[3].x+60, desks[3].y+40+30);
+
+            function drawHare(x, y, phase) {
+                const color = '#d0d0d0'; ctx.fillStyle = color;
+                ctx.beginPath(); ctx.ellipse(x, y, 30, 35, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(x, y-30, 22, 25, 0, 0, Math.PI*2); ctx.fill();
+                const earAngle = 0.1*Math.sin(t*1.5+phase); ctx.fillStyle = color;
+                ctx.save(); ctx.translate(x-12, y-48); ctx.rotate(-0.3+earAngle); ctx.fillRect(-4, -30, 8, 30); ctx.restore();
+                ctx.save(); ctx.translate(x+12, y-48); ctx.rotate(0.3-earAngle); ctx.fillRect(-4, -30, 8, 30); ctx.restore();
+                ctx.fillStyle = '#1a1a2a'; ctx.beginPath(); ctx.arc(x-8, y-34, 4, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x+8, y-34, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#f0a0a0'; ctx.beginPath(); ctx.arc(x, y-28, 4, 0, Math.PI*2); ctx.fill();
+                const pawY = 6*Math.sin(t*0.8+phase); ctx.fillStyle = color;
+                ctx.beginPath(); ctx.ellipse(x+20, y+10+pawY, 8, 12, 0, 0, Math.PI*2); ctx.fill();
+            }
+
+            function drawBear(x, y, phase) {
+                ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.ellipse(x, y, 40, 45, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(x, y-35, 28, 30, 0, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#6a4a2a'; ctx.beginPath(); ctx.arc(x-22, y-52, 12, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x+22, y-52, 12, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#b08a6a'; ctx.beginPath(); ctx.ellipse(x, y-28, 14, 10, 0, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#2a1a1a'; ctx.beginPath(); ctx.arc(x, y-30, 5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#1a1a2a'; ctx.beginPath(); ctx.arc(x-10, y-40, 4, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x+10, y-40, 4, 0, Math.PI*2); ctx.fill();
+                const pawAngle = 0.3*Math.sin(t*0.6+phase);
+                ctx.save(); ctx.translate(x+30, y-10); ctx.rotate(pawAngle); ctx.fillStyle = '#7a5a3a'; ctx.fillRect(0,0,20,14); ctx.restore();
+            }
+
+            function drawFox(x, y, phase) {
+                ctx.fillStyle = '#d48a3a'; ctx.beginPath(); ctx.ellipse(x, y, 35, 40, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(x, y-30, 25, 28, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(x-18, y-48); ctx.lineTo(x-8, y-70); ctx.lineTo(x+2, y-48); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(x+18, y-48); ctx.lineTo(x+8, y-70); ctx.lineTo(x-2, y-48); ctx.fill();
+                ctx.fillStyle = '#f0e8d0'; ctx.beginPath(); ctx.ellipse(x, y-20, 12, 18, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(x, y-28, 10, 8, 0, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#1a1a2a'; ctx.beginPath(); ctx.arc(x, y-30, 4, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x-8, y-36, 3, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x+8, y-36, 3, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#d48a3a'; ctx.beginPath(); ctx.ellipse(x-40, y+20, 20, 30, -0.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#f0e8d0'; ctx.beginPath(); ctx.ellipse(x-50, y+30, 10, 18, -0.5, 0, Math.PI*2); ctx.fill();
+                const pawY = 6*Math.sin(t*0.9+phase); ctx.fillStyle = '#d48a3a';
+                ctx.beginPath(); ctx.ellipse(x+22, y+10+pawY, 8, 14, 0, 0, Math.PI*2); ctx.fill();
+            }
+
+            for (let i=0; i<animalPositions.length; i++) {
+                const p = animalPositions[i];
+                if (p.type === 'hare') drawHare(p.x, p.y, p.phase);
+                else if (p.type === 'bear') drawBear(p.x, p.y, p.phase);
+                else if (p.type === 'fox') drawFox(p.x, p.y, p.phase);
+            }
+        }
+
+        function drawScene(t) {
+            const skyGrad = ctx.createLinearGradient(0,0,0,H*0.6);
+            skyGrad.addColorStop(0, '#87CEEB'); skyGrad.addColorStop(0.7, '#b0d4f0'); skyGrad.addColorStop(1, '#d4e8b0');
+            ctx.fillStyle = skyGrad; ctx.fillRect(0,0,W,H);
+            for (let c of clouds) { c.x += c.speed*0.3; if (c.x > W+c.w) c.x = -c.w; drawCloud(c.x, c.y, c.w); }
+            ctx.fillStyle = '#2a4a2a'; ctx.beginPath(); ctx.moveTo(0, H*0.55);
+            for (let x=0; x<=W; x+=10) { const y = H*0.55 - 20 - 15*Math.sin(x*0.008+0.5) - 10*Math.sin(x*0.015+2.3); ctx.lineTo(x, y); }
+            ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+
+            const grassY = 450;
+            const grassGrad = ctx.createLinearGradient(0, grassY, 0, H);
+            grassGrad.addColorStop(0, '#7cb84a'); grassGrad.addColorStop(0.3, '#5a9e3a'); grassGrad.addColorStop(1, '#3a7a2a');
+            ctx.fillStyle = grassGrad; ctx.fillRect(0, grassY, W, H-grassY);
+
+            for (let i=0; i<40; i++) {
+                const fx = (i*97+13)%W; const fy = grassY + 30 + (i*53+7)%(H-grassY-60);
+                const col = i%3===0 ? '#f9a8a8' : (i%3===1 ? '#f9e076' : '#d0a8f0');
+                ctx.fillStyle = col; ctx.beginPath(); ctx.arc(fx, fy, 4+(i%3), 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#5a7a2a'; ctx.fillRect(fx-1, fy+4, 2, 8);
+            }
+
+            drawTree(80, grassY-20, 1.2); drawTree(40, grassY+20, 0.9); drawTree(1200, grassY-10, 1.4); drawTree(1240, grassY+30, 1.0);
+            drawBush(260, grassY+70, 1.0); drawBush(1010, grassY+30, 1.2); drawSchool(t);
+
+            const rightBaseX = 1000, rightBaseY = 300;
+            for (let i = 0; i < 6; i++) {
+                const offsetX = (i - 2.5) * 20; const offsetY = Math.sin(i * 1.5) * 15;
+                const bx = rightBaseX + offsetX + 20 * Math.sin(t * 0.5 + i * 1.2);
+                const by = rightBaseY + offsetY + 20 * Math.sin(t * 0.7 + i * 0.8);
+                ctx.fillStyle = i % 2 === 0 ? '#f0a0c0' : '#a0d0f0';
+                ctx.beginPath(); ctx.ellipse(bx - 6, by, 8, 5, -0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(bx + 6, by, 8, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#2a1a1a'; ctx.fillRect(bx - 1, by - 2, 2, 4);
+            }
+
+            const baseX = 300, baseY = 300;
+            for (let i=0; i<6; i++) {
+                const offsetX = (i-2.5)*20; const offsetY = Math.sin(i*1.5)*15;
+                const bx = baseX + offsetX + 20*Math.sin(t*0.5 + i*1.2);
+                const by = baseY + offsetY + 20*Math.sin(t*0.7 + i*0.8);
+                ctx.fillStyle = i%2===0 ? '#f0a0c0' : '#a0d0f0';
+                ctx.beginPath(); ctx.ellipse(bx-6, by, 8, 5, -0.2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(bx+6, by, 8, 5, 0.2, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#2a1a1a'; ctx.fillRect(bx-1, by-2, 2, 4);
+            }
+
+            ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+            ctx.font = '3em sans-serif'; ctx.fillText('🦜', 280, grassY+50);
+            ctx.font = '5em sans-serif'; ctx.fillText('🦚', 590, grassY+85);
+            ctx.font = '3em sans-serif'; ctx.fillText('🦆', 582, grassY+121);
+
+            ctx.save(); ctx.translate(70, 70);
+            const sunGlow = ctx.createRadialGradient(0, 0, 30, 0, 0, 150);
+            sunGlow.addColorStop(0, 'rgba(255, 255, 0, 1)'); sunGlow.addColorStop(0.3, 'rgba(255, 235, 59, 0.8)');
+            sunGlow.addColorStop(0.6, 'rgba(255, 193, 7, 0.4)'); sunGlow.addColorStop(1, 'rgba(255, 152, 0, 0)');
+            ctx.fillStyle = sunGlow; ctx.beginPath(); ctx.arc(0, 0, 150, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowColor = '#FFEB3B'; ctx.shadowBlur = 100; ctx.fillStyle = '#FFEB3B';
+            ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 6;
+            for (let i = 0; i < 20; i++) {
+                const angle = (i * Math.PI) / 10 + t * 0.01;
+                ctx.beginPath(); ctx.moveTo(65 * Math.cos(angle), 65 * Math.sin(angle));
+                ctx.lineTo(120 * Math.cos(angle), 120 * Math.sin(angle)); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function animate(timeStamp) { time = timeStamp/1000; ctx.clearRect(0,0,W,H); drawScene(time); animId = requestAnimationFrame(animate); }
+        animate(0);
+
+        function playWinSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctxAudio = new AudioContext(); const now = ctxAudio.currentTime;
+                const notes = [261.63, 329.63, 392.00, 523.25];
+                notes.forEach((freq, i) => {
+                    const osc = ctxAudio.createOscillator(); const gain = ctxAudio.createGain();
+                    osc.type = 'triangle'; osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.15, now + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.3);
+                    osc.connect(gain); gain.connect(ctxAudio.destination);
+                    osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.3);
+                });
+                [261.63, 329.63, 392.00, 523.25].forEach(freq => {
+                    const osc = ctxAudio.createOscillator(); const gain = ctxAudio.createGain();
+                    osc.type = 'sine'; osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.15, now + 0.4);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+                    osc.connect(gain); gain.connect(ctxAudio.destination);
+                    osc.start(now + 0.4); osc.stop(now + 1.2);
+                });
+            } catch (e) {}
+        }
+
+        let currentPage = 1; 
+        let studentName = ""; 
+        let scores = {}; 
+        let isTaskChecked = {}; 
+        let isFinished = false;
+        let firstAnswers = {};
+        let task14Signs = {};
+
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBfu_2RHJXu6Zn9w4_BblVB8ww3oDYbLn1dpnI_tgbLmovoUs7MVNe2Vxb5z0PRh05dQ/exec";
+
+        function updateProgress() {
+            let correctCount = Object.values(scores).reduce((a, b) => a + b, 0);
+            document.getElementById('progress-counter').textContent = `Из 22 заданий верно выполнено ${correctCount}`;
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const errorMsg = document.getElementById('name-error');
+            const words = nameInput.split(/\s+/).filter(w => w.length > 0);
+            if (words.length < 2) { 
+                errorMsg.textContent = "Напиши полностью фамилию и имя!"; 
+                errorMsg.style.display = "block"; 
+                errorMsg.style.color = "#ff0000"; 
+                return; 
+            }
+            studentName = nameInput; 
+            errorMsg.style.display = "none"; 
+            goToPage(2);
+        }
+
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelector(`.page[data-page="${pageNum}"]`).classList.add('active');
+            currentPage = pageNum;
+            if (pageNum === 24) { showResults(); startFlowerAnimation(); } else { stopFlowerAnimation(); }
+        }
+
+        function nextTask() {
+            if (!isTaskChecked[currentPage]) { 
+                const section = document.querySelector(`.page[data-page="${currentPage}"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block';
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = 'Сначала проверь задание, нажав кнопку «Проверить задание»!';
+                return; 
+            }
+            
+            if (currentPage === 23) {
+                sendToGoogleSheet();
+            }
+            
+            if (currentPage < 23) { 
+                goToPage(currentPage + 1); 
+            } else { 
+                goToPage(24); 
+            }
+        }
+
+        function showFeedback(pageNum, isCorrect, msg) {
+            const section = document.querySelector(`.page[data-page="${pageNum}"]`);
+            const feedback = section.querySelector('.feedback');
+            feedback.style.display = 'block';
+            if (isCorrect) { feedback.className = 'feedback correct'; feedback.textContent = msg || 'Верно! Молодец!'; playWinSound(); } 
+            else { feedback.className = 'feedback incorrect'; feedback.textContent = msg || 'Неверно. Решай дальше и будь внимательнее!'; }
+            section.classList.add('checked'); isTaskChecked[pageNum] = true; scores[pageNum] = isCorrect ? 1 : 0;
+            const nextBtn = section.querySelector('.next-btn'); if (nextBtn) nextBtn.disabled = false;
+            updateProgress();
+        }
+
+        function saveFirstAnswers(pageNum) {
+            if (firstAnswers[pageNum]) return;
+            const section = document.querySelector(`.page[data-page="${pageNum}"]`);
+            const data = {};
+            
+            const checkboxes = section.querySelectorAll('input[type="checkbox"]');
+            if (checkboxes.length > 0) {
+                data.checkboxes = [];
+                checkboxes.forEach((cb, idx) => {
+                    const label = cb.closest('label');
+                    const labelText = label ? label.textContent.trim() : `Утверждение ${idx + 1}`;
+                    data.checkboxes.push({
+                        name: cb.name,
+                        value: cb.value,
+                        text: labelText,
+                        checked: cb.checked
+                    });
+                });
+            }
+            
+            const radios = section.querySelectorAll('input[type="radio"]');
+            if (radios.length > 0) {
+                data.radios = {};
+                const radioGroups = {};
+                radios.forEach(r => {
+                    if (!radioGroups[r.name]) radioGroups[r.name] = [];
+                    radioGroups[r.name].push(r);
+                });
+                for (let name in radioGroups) {
+                    const checked = radioGroups[name].find(r => r.checked);
+                    if (checked) {
+                        const label = checked.closest('label');
+                        const labelText = label ? label.textContent.trim() : checked.value;
+                        data.radios[name] = { value: checked.value, text: labelText };
+                    } else {
+                        data.radios[name] = { value: '', text: '(не выбрано)' };
+                    }
+                }
+            }
+            
+            const inputs = section.querySelectorAll('input[type="text"]');
+            if (inputs.length > 0) {
+                data.texts = [];
+                inputs.forEach(inp => {
+                    data.texts.push({ ans: inp.dataset.ans || '', kw: inp.dataset.kw || '', group: inp.dataset.group || '', value: inp.value || '' });
+                });
+            }
+            
+            const selects = section.querySelectorAll('select');
+            if (selects.length > 0) {
+                data.selects = {};
+                selects.forEach(sel => {
+                    const correctStage = sel.dataset.correct;
+                    data.selects[correctStage] = sel.value || 'не выбрано';
+                });
+            }
+            
+            const signs = section.querySelectorAll('.sign-circle');
+            if (signs.length > 0) {
+                data.signs = [];
+                signs.forEach(s => { data.signs.push({ task: s.dataset.task, correct: s.dataset.correct, current: s.textContent }); });
+            }
+            firstAnswers[pageNum] = data;
+        }
+
+        function checkTask1() {
+            if (isTaskChecked[2]) return;
+            saveFirstAnswers(2);
+            const checkedCbs = document.querySelectorAll('input[name="t1"]:checked');
+            if (checkedCbs.length === 0) { 
+                const section = document.querySelector(`.page[data-page="2"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери варианты ответов!';
+                return; 
+            }
+            const values = Array.from(checkedCbs).map(cb => cb.value);
+            showFeedback(2, values.length === 3 && values.every(v => v === '1'));
+        }
+
+        function checkTask(pageNum, type, name, correctVal) {
+            if (isTaskChecked[pageNum]) return;
+            saveFirstAnswers(pageNum);
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            if (!selected) { 
+                const section = document.querySelector(`.page[data-page="${pageNum}"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери вариант ответа!';
+                return; 
+            }
+            showFeedback(pageNum, selected.value === correctVal);
+        }
+
+        function checkTask4() {
+            if (isTaskChecked[5]) return;
+            saveFirstAnswers(5);
+            const inputs = document.querySelectorAll('.page[data-page="5"] input.write-line');
+            let allAnswered = true, correctCount = 0;
+            const correctAnswers = { 'kormyat': ['рожь', 'морская капуста', 'папоротник'], 'lechit': ['подорожник', 'ромашка', 'крапива'], 'odevayut': ['хлопчатник', 'бамбук', 'лён'] };
+            inputs.forEach(inp => {
+                if (inp.value.trim() === '') allAnswered = false;
+                const group = inp.dataset.group;
+                const val = normalizeText(inp.value);
+                if (correctAnswers[group] && correctAnswers[group].some(w => normalizeText(w) === val)) correctCount++;
+            });
+            if (!allAnswered) { 
+                const section = document.querySelector(`.page[data-page="5"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все строчки!';
+                return; 
+            }
+            showFeedback(5, correctCount === inputs.length);
+        }
+
+        function checkTask5() {
+            if (isTaskChecked[6]) return;
+            saveFirstAnswers(6);
+            const checkedCbs = document.querySelectorAll('input[name="t5"]:checked');
+            if (checkedCbs.length === 0) { 
+                const section = document.querySelector(`.page[data-page="6"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери варианты ответов!';
+                return; 
+            }
+            const values = Array.from(checkedCbs).map(cb => cb.value);
+            showFeedback(6, values.length === 3 && values.every(v => v === '1'));
+        }
+
+        function checkTask6() {
+            if (isTaskChecked[7]) return;
+            saveFirstAnswers(7);
+            const checkedCbs = document.querySelectorAll('input[name="t6"]:checked');
+            if (checkedCbs.length === 0) { 
+                const section = document.querySelector(`.page[data-page="7"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери варианты ответов!';
+                return; 
+            }
+            const values = Array.from(checkedCbs).map(cb => cb.value);
+            showFeedback(7, values.length === 4 && values.every(v => v === '1'));
+        }
+
+        function checkTask9() {
+            if (isTaskChecked[10]) return;
+            saveFirstAnswers(10);
+            const selects = document.querySelectorAll('.page[data-page="10"] select');
+            let allAnswered = true, correctCount = 0;
+            selects.forEach(sel => {
+                if (sel.value === "") allAnswered = false;
+                if (sel.value === sel.dataset.correct) correctCount++;
+            });
+            if (!allAnswered) { 
+                const section = document.querySelector(`.page[data-page="10"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери порядок для всех этапов!';
+                return; 
+            }
+            showFeedback(10, correctCount === selects.length);
+        }
+
+        function checkTask10() {
+            if (isTaskChecked[11]) return;
+            saveFirstAnswers(11);
+            const inputs = document.querySelectorAll('.page[data-page="11"] input.write-line');
+            let allAnswered = true, correctCount = 0;
+            const correctAnswers = { 'kult': ['пшеница', 'яблоня', 'огурец', 'лён'], 'dik': ['берёза', 'крапива', 'одуванчик', 'подорожник'] };
+            
+            const groupValues = {};
+            let hasDuplicates = false;
+            inputs.forEach(inp => {
+                const group = inp.dataset.group;
+                const val = normalizeText(inp.value);
+                if (val) {
+                    if (!groupValues[group]) groupValues[group] = [];
+                    if (groupValues[group].includes(val)) hasDuplicates = true;
+                    groupValues[group].push(val);
+                }
+            });
+            
+            inputs.forEach(inp => {
+                if (inp.value.trim() === '') allAnswered = false;
+                const group = inp.dataset.group;
+                const val = normalizeText(inp.value);
+                if (correctAnswers[group] && correctAnswers[group].some(w => normalizeText(w) === val)) correctCount++;
+            });
+            if (!allAnswered) { 
+                const section = document.querySelector(`.page[data-page="11"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все строчки!';
+                return; 
+            }
+            if (hasDuplicates) {
+                showFeedback(11, false, 'В одной группе есть повторяющиеся слова — это ошибка!');
+                return;
+            }
+            showFeedback(11, correctCount === inputs.length);
+        }
+
+        function checkTask11() {
+            if (isTaskChecked[12]) return;
+            saveFirstAnswers(12);
+            const inputs = document.querySelectorAll('.page[data-page="12"] input[data-ans]');
+            let allFilled = true;
+            inputs.forEach(input => { if (input.value.trim() === '') allFilled = false; });
+            if (!allFilled) { 
+                const section = document.querySelector(`.page[data-page="12"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все поля!';
+                return; 
+            }
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (normalizeText(input.value) !== normalizeText(input.dataset.ans)) { 
+                    allCorrect = false; input.style.borderBottomColor = '#c62828'; 
+                } else { input.style.borderBottomColor = '#2e7d32'; }
+            });
+            showFeedback(12, allCorrect);
+        }
+
+        function checkTask12() {
+            if (isTaskChecked[13]) return;
+            saveFirstAnswers(13);
+            const inputs = document.querySelectorAll('.page[data-page="13"] input[data-kw]');
+            let allFilled = true;
+            inputs.forEach(input => { if (input.value.trim() === '') allFilled = false; });
+            if (!allFilled) { 
+                const section = document.querySelector(`.page[data-page="13"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все поля!';
+                return; 
+            }
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (!isRobustMatch(input.value, input.dataset.kw.split(','))) { 
+                    allCorrect = false; input.style.borderBottomColor = '#c62828'; 
+                } else { input.style.borderBottomColor = '#2e7d32'; }
+            });
+            showFeedback(13, allCorrect);
+        }
+
+        function checkTask13() {
+            if (isTaskChecked[14]) return;
+            saveFirstAnswers(14);
+            const inputs = document.querySelectorAll('.page[data-page="14"] input[data-kw]');
+            let allFilled = true;
+            inputs.forEach(input => { if (input.value.trim() === '') allFilled = false; });
+            if (!allFilled) { 
+                const section = document.querySelector(`.page[data-page="14"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все поля!';
+                return; 
+            }
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (!isRobustMatch(input.value, input.dataset.kw.split(','))) { 
+                    allCorrect = false; input.style.borderBottomColor = '#c62828'; 
+                } else { input.style.borderBottomColor = '#2e7d32'; }
+            });
+            showFeedback(14, allCorrect);
+        }
+
+        function toggleSign(el) {
+            if (isTaskChecked[15]) return;
+            const current = el.textContent;
+            if (current === '?' || current === '−') {
+                el.textContent = '+';
+                el.classList.remove('active-minus');
+                el.classList.add('active-plus');
+            } else if (current === '+') {
+                el.textContent = '−';
+                el.classList.remove('active-plus');
+                el.classList.add('active-minus');
+            } else {
+                el.textContent = '?';
+                el.classList.remove('active-plus', 'active-minus');
+            }
+            task14Signs[el.dataset.task] = el.textContent;
+        }
+
+        function checkTask14() {
+            if (isTaskChecked[15]) return;
+            saveFirstAnswers(15);
+            const circles = document.querySelectorAll('.page[data-page="15"] .sign-circle');
+            let allAnswered = true, allCorrect = true;
+            circles.forEach(c => {
+                if (c.textContent === '?') allAnswered = false;
+                const correct = c.dataset.correct;
+                const user = c.textContent;
+                if ((correct === 'plus' && user !== '+') || (correct === 'minus' && user !== '−')) allCorrect = false;
+            });
+            if (!allAnswered) { 
+                const section = document.querySelector(`.page[data-page="15"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Нажми на все кружки, чтобы поставить знаки!';
+                return; 
+            }
+            showFeedback(15, allCorrect);
+        }
+
+        function checkTask15() {
+            if (isTaskChecked[16]) return;
+            saveFirstAnswers(16);
+            const checkedCbs = document.querySelectorAll('input[name="t15"]:checked');
+            if (checkedCbs.length === 0) { 
+                const section = document.querySelector(`.page[data-page="16"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери варианты ответов!';
+                return; 
+            }
+            const values = Array.from(checkedCbs).map(cb => cb.value);
+            showFeedback(16, values.length === 4 && values.every(v => v === '1'));
+        }
+
+        function checkTask16() {
+            if (isTaskChecked[17]) return;
+            saveFirstAnswers(17);
+            const inputs = document.querySelectorAll('.page[data-page="17"] input.write-line');
+            let allAnswered = true, correctCount = 0;
+            const correctAnswers = { 't16_1': ['амёба', 'инфузория-туфелька'], 't16_2': ['рыба', 'кальмар', 'крот', 'бабочка'], 't16_3': ['рыба', 'крот'], 't16_4': ['кальмар', 'бабочка'] };
+            inputs.forEach(inp => {
+                if (inp.value.trim() === '') allAnswered = false;
+                const group = inp.dataset.group;
+                const val = normalizeText(inp.value);
+                if (correctAnswers[group] && correctAnswers[group].some(w => normalizeText(w) === val)) correctCount++;
+            });
+            if (!allAnswered) { 
+                const section = document.querySelector(`.page[data-page="17"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все строчки!';
+                return; 
+            }
+            showFeedback(17, correctCount === inputs.length);
+        }
+
+        function checkTask18() {
+            if (isTaskChecked[19]) return;
+            saveFirstAnswers(19);
+            const input1 = document.getElementById('t18_word');
+            const input2 = document.getElementById('t18_reason');
+            if (input1.value.trim() === '' || input2.value.trim() === '') { 
+                const section = document.querySelector(`.page[data-page="19"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполните оба поля!';
+                return; 
+            }
+            const c1 = normalizeText(input1.value) === "паук";
+            const c2 = isRobustMatch(input2.value, ["8 ног", "восемь ног", "восемь", "8"]);
+            input1.style.borderBottomColor = c1 ? '#2e7d32' : '#c62828';
+            input2.style.borderBottomColor = c2 ? '#2e7d32' : '#c62828';
+            showFeedback(19, c1 && c2);
+        }
+
+        function checkTask19() {
+            if (isTaskChecked[20]) return;
+            saveFirstAnswers(20);
+            const inputs = document.querySelectorAll('.page[data-page="20"] input[data-kw]');
+            let allFilled = true;
+            inputs.forEach(input => { if (input.value.trim() === '') allFilled = false; });
+            if (!allFilled) { 
+                const section = document.querySelector(`.page[data-page="20"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Заполни все поля!';
+                return; 
+            }
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (!isRobustMatch(input.value, input.dataset.kw.split(','))) { 
+                    allCorrect = false; input.style.borderBottomColor = '#c62828'; 
+                } else { input.style.borderBottomColor = '#2e7d32'; }
+            });
+            showFeedback(20, allCorrect);
+        }
+
+        function checkTask20() {
+            if (isTaskChecked[21]) return;
+            saveFirstAnswers(21);
+            const checkedCbs = document.querySelectorAll('input[name="t20"]:checked');
+            if (checkedCbs.length === 0) { 
+                const section = document.querySelector(`.page[data-page="21"]`);
+                const feedback = section.querySelector('.feedback');
+                feedback.style.display = 'block'; feedback.className = 'feedback incorrect'; feedback.textContent = 'Выбери варианты ответов!';
+                return; 
+            }
+            const values = Array.from(checkedCbs).map(cb => cb.value);
+            showFeedback(21, values.length === 2 && values.every(v => v === '1'));
+        }
+
+        function sendToGoogleSheet() {
+            if (GOOGLE_SCRIPT_URL.includes("ВСТАВЬТЕ") || GOOGLE_SCRIPT_URL === "") return;
+            try {
+                const correctCount = Object.values(scores).reduce((a, b) => a + b, 0);
+                const errorsCount = 22 - correctCount;
+                const result = getGradeAndMessage(correctCount);
+                
+                const data = {
+                    date: new Date().toLocaleString('ru-RU'),
+                    name: studentName,
+                    correct: correctCount,
+                    total: 22,
+                    errors: errorsCount,
+                    grade: result.grade
+                };
+
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(data)
+                }).catch(e => console.log('Google Sheets error:', e));
+            } catch (e) { 
+                console.log('Send error:', e); 
+            }
+        }
+
+        let flowerInterval;
+        function startFlowerAnimation() {
+            const container = document.getElementById('flower-container'); container.innerHTML = '';
+            const flowers = ['🌸', '🌼', '🌺', '🌻', '🌷', '🌹'];
+            flowerInterval = setInterval(() => {
+                const flower = document.createElement('div'); flower.className = 'flower';
+                flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                flower.style.left = Math.random() * 90 + 5 + '%';
+                flower.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                container.appendChild(flower);
+                setTimeout(() => { if (flower.parentNode) flower.parentNode.removeChild(flower); }, 6000);
+            }, 300);
+        }
+
+        function stopFlowerAnimation() {
+            if (flowerInterval) { clearInterval(flowerInterval); flowerInterval = null; }
+            const container = document.getElementById('flower-container');
+            if (container) container.innerHTML = '';
+        }
+
+        function getGradeAndMessage(correctCount) {
+            if (correctCount === 22) return { grade: "5", message: "Высокий уровень знаний. Твои отличные знания помогут сберечь планету Земля!" };
+            if (correctCount >= 16) return { grade: "4", message: "Уровень знаний хороший. С твоими знаниями планета Земля станет ещё прекраснее и безопаснее!" };
+            if (correctCount >= 11) return { grade: "3", message: "Уровень знаний средний. Ты же можешь лучше! Планета Земля ждёт, когда ты начнёшь её изучать всерьёз!" };
+            return { grade: "2", message: 'Уровень знаний низкий. Планета Земля шепчет: "Эй, друг, пора узнать меня получше!"' };
+        }
+
+        function showResults() {
+            let correctCount = Object.values(scores).reduce((a, b) => a + b, 0);
+            const result = getGradeAndMessage(correctCount);
+            document.getElementById('final-score').innerHTML = `Верно: ${correctCount} из 22<br>ОЦЕНКА: ${result.grade}`;
+            document.getElementById('final-message').textContent = result.message;
+        }
+
+        function generatePDF() {
+            const btn = document.getElementById('pdf-btn');
+            btn.disabled = true;
+            
+            // 1. Создаем полноэкранный экран загрузки. Это ГАРАНТИРУЕТ, что браузер отрисует PDF-блок, 
+            // так как он будет находиться в нормальном потоке рендеринга, просто закрытый белым слоем.
+            // Это на 100% исключает проблему "пустого PDF".
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100vw';
+            overlay.style.height = '100vh';
+            overlay.style.backgroundColor = '#ffffff';
+            overlay.style.zIndex = '100000';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.alignItems = 'center';
+            overlay.style.justifyContent = 'center';
+            overlay.style.fontSize = '24px';
+            overlay.style.fontWeight = 'bold';
+            overlay.style.color = '#006400';
+            overlay.innerHTML = '⏳ Формируем PDF...<br><span style="font-size:16px; font-weight:normal; margin-top:15px; color:#555;">Пожалуйста, подождите, это займёт несколько секунд.</span>';
+            document.body.appendChild(overlay);
+
+            try {
+                const pdfDiv = document.createElement('div');
+                // Рендерим НА ЭКРАНЕ, но под оверлеем (z-index: 99999). 
+                // Это самый надежный способ для html2canvas.
+                pdfDiv.style.position = 'fixed';
+                pdfDiv.style.top = '0';
+                pdfDiv.style.left = '0';
+                pdfDiv.style.width = '794px'; // Точная ширина A4 в пикселях при 96 DPI
+                pdfDiv.style.backgroundColor = '#ffffff';
+                pdfDiv.style.fontFamily = 'Arial, sans-serif';
+                pdfDiv.style.color = '#000000';
+                pdfDiv.style.padding = '40px';
+                pdfDiv.style.fontSize = '16px';
+                pdfDiv.style.zIndex = '99999';
+
+                const correctCount = Object.values(scores).reduce((a, b) => a + b, 0);
+                const errorsCount = 22 - correctCount;
+                const result = getGradeAndMessage(correctCount);
+                const today = new Date();
+                const dateStr = today.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+                let html = `
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px solid #006400; padding-bottom: 20px;">
+                        <h1 style="color: #006400; font-size: 28px; margin: 0;">Контрольная работа</h1>
+                        <h2 style="color: #006400; font-size: 22px; margin: 10px 0;">Окружающий мир, 3 класс</h2>
+                        <h3 style="color: #3E2723; font-size: 18px; margin: 10px 0;">«Мир вокруг — наш учебник!»</h3>
+                    </div>
+                    <div style="border: 2px solid #006400; border-radius: 8px; padding: 20px; margin-bottom: 30px; background: #f9f9f9;">
+                        <p style="margin: 8px 0;"><strong>Ученик(ца):</strong> ${studentName}</p>
+                        <p style="margin: 8px 0;"><strong>Дата выполнения:</strong> ${dateStr}</p>
+                        <p style="margin: 8px 0;"><strong>Всего заданий в работе:</strong> 22</p>
+                        <p style="margin: 8px 0; color: #006400;"><strong>Выполнено верно:</strong> ${correctCount}</p>
+                        <p style="margin: 8px 0; color: #c62828;"><strong>Допущено ошибок:</strong> ${errorsCount}</p>
+                        <p style="margin: 15px 0 0 0; font-size: 22px; color: #006400; text-align: center;"><strong>ИТОГОВАЯ ОЦЕНКА: ${result.grade}</strong></p>
+                        <p style="margin: 10px 0 0 0; text-align: center; font-style: italic;">${result.message}</p>
+                    </div>
+                `;
+
+                if (errorsCount > 0) {
+                    html += `
+                        <div style="border: 2px solid #c62828; border-radius: 8px; padding: 20px; margin-bottom: 30px; background: #fff5f5;">
+                            <h3 style="color: #c62828; text-align: center; margin-top: 0;">РЕЖИМ: Работа над ошибками</h3>
+                            <p style="text-align: center; color: #666; font-style: italic;">Ниже приведены полные тексты заданий, в которых были допущены ошибки, вместе с ответами ученика для самостоятельной работы.</p>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div style="border: 2px solid #006400; border-radius: 8px; padding: 20px; margin-bottom: 30px; background: #f0fff0; text-align: center;">
+                            <h3 style="color: #006400; margin-top: 0;">Все задания выполнены верно! Молодец!</h3>
+                        </div>
+                    `;
+                }
+
+                const tasksInfo = [
+                    { num: 1, theme: 'Бактерии', instruction: 'Отметь верные утверждения:', 
+                      text: '1. Бактерии могут жить почти везде, включая землю, воду и помещения.<br>2. Некоторые бактерии помогают нам переваривать пищу в кишечнике.<br>3. Все бактерии опасны для человека.<br>4. Бактерии помогают природе, разлагая мёртвые растения.<br>5. Бактерии могут жить только в грязных местах.<br>6. Люди не используют бактерии в медицине.',
+                      statements: ['Бактерии могут жить почти везде, включая землю, воду и помещения.', 'Некоторые бактерии помогают нам переваривать пищу в кишечнике.', 'Все бактерии опасны для человека.', 'Бактерии помогают природе, разлагая мёртвые растения.', 'Бактерии могут жить только в грязных местах.', 'Люди не используют бактерии в медицине.'],
+                      answers: getTaskAnswerText(2) },
+                    { num: 2, theme: 'Бактерии', instruction: 'Выбери правильный вариант:', text: 'В переводе с греческого языка слово «бактерия» означает: спиралька, палочка, шарик или ленточка?', answers: getTaskAnswerText(3) },
+                    { num: 3, theme: 'Бактерии', instruction: 'Выбери правильный вариант:', text: 'Какие первые организмы появились на Земле? (динозавры, растения, рыбы, бактерии, птицы)', answers: getTaskAnswerText(4) },
+                    { num: 4, theme: 'Растения', instruction: 'Прочитай список растений. Распредели их по группам, вписывая названия под заголовки.', text: 'Список: рожь, подорожник, хлопчатник, морская капуста, папоротник, ромашка, тюльпан, бамбук, борщевик, крапива, лён.', answers: getTaskAnswerText(5) },
+                    { num: 5, theme: 'Растения', instruction: 'Отметь рисунки, на которых изображены растения, чьи корни являются корнеплодами:', 
+                      text: 'Изображения: 🍇 виноград, 🧅 лук, 🥒 огурец, 🍅 помидор, 🥕 морковь, 🥔 картофель.',
+                      emojis: ['🍇', '🧅', '🥒', '🍅', '🥕', '🥔'],
+                      answers: getTaskAnswerText(6) },
+                    { num: 6, theme: 'Растения', instruction: 'Отметь верные утверждения:', 
+                      text: '1. Растения очищают воздух от пыли, копоти, мелких твёрдых частиц.<br>2. Из растений изготавливают лекарства, производят ткани и строительный материал.<br>3. Все растения ядовитые, вредят здоровью человека, а их корни разрушают склоны оврагов.<br>4. Растения преграждают путь ветрам, смягчают жару, ослабляют зимнюю стужу.<br>5. Растения – сорняки приносят пользу огородам, полям и садам.<br>6. Отмершие остатки растений превращают в перегной и улучшают состояние почвы.<br>7. Люди не используют растения в медицине.',
+                      statements: ['Растения очищают воздух от пыли, копоти, мелких твёрдых частиц.', 'Из растений изготавливают лекарства, производят ткани и строительный материал.', 'Все растения ядовитые, вредят здоровью человека, а их корни разрушают склоны оврагов.', 'Растения преграждают путь ветрам, смягчают жару, ослабляют зимнюю стужу.', 'Растения – сорняки приносят пользу огородам, полям и садам.', 'Отмершие остатки растений превращают в перегной и улучшают состояние почвы.', 'Люди не используют растения в медицине.'],
+                      answers: getTaskAnswerText(7) },
+                    { num: 7, theme: 'Растения', instruction: 'Закончи высказывание.', text: 'Наука о растениях называется … (экологией, ботаникой, биологией, зоологией)', answers: getTaskAnswerText(8) },
+                    { num: 8, theme: 'Растения', instruction: 'Выбери правильный вариант:', text: 'Какие три условия нужны семени для прорастания? (Воздух, свет, удобрения / Вода, свет, почва / Свет, тепло, почва / Вода, воздух, подходящая температура)', answers: getTaskAnswerText(9) },
+                    { num: 9, theme: 'Растения', instruction: 'Расположи по порядку этапы прорастания и развития растения:', text: 'цветение, появление корешка, созревание новых семян, набухание семени, развитие листьев', answers: getTaskAnswerText(10) },
+                    { num: 10, theme: 'Растения', instruction: 'Прочитай список растений. Распредели их по группам, вписывая названия под заголовки.', text: 'Список: берёза, пшеница, яблоня, крапива, огурец, лён, одуванчик, подорожник.', answers: getTaskAnswerText(11) },
+                    { num: 11, theme: 'Природа', instruction: 'В каждом слове буквы перепутаны. Поставь их в правильном порядке:', 
+                      text: 'ИРРПАОД, ОЗДУХВ, ВЧПАО, ДВОА',
+                      scrambledWords: ['ИРРПАОД', 'ОЗДУХВ', 'ВЧПАО', 'ДВОА'],
+                      answers: getTaskAnswerText(12) },
+                    { num: 12, theme: 'Животные', instruction: 'Допиши предложения:', text: 'А) Одноклеточные животные – это животные, которые...<br>Б) Многоклеточные животные – это животные, которые...<br>В) Беспозвоночные животные – это животные, у которых...<br>Г) Позвоночные животные – это животные, у которых...', answers: getTaskAnswerText(13) },
+                    { num: 13, theme: 'Животные', instruction: 'Узнай по описанию животное:', text: 'А) Тело состоит из одной клетки, двигается с помощью ложноножек.<br>Б) Есть позвоночник, гладкая кожа и длинные задние лапки, откладывает икру.<br>В) Нет позвоночника, тело разделено на сегменты, живёт в почве.<br>Г) Есть позвоночник, плавники и чешуя, живёт в воде.<br>Д) Это беспозвоночное морское животное. У него нет ног, зато есть щупальца с присосками...', answers: getTaskAnswerText(14) },
+                    { num: 14, theme: 'Животные', instruction: 'Правда или ложь. Поставь знак: «+» - верно, «−» - неверно.', text: '1. У амёбы есть позвоночник. 2. Паук — многоклеточное беспозвоночное. 3. Рыба — одноклеточное существо. 4. Воробей — позвоночное, потому что у него есть скелет. 5. Маленькие животные всегда одноклеточные. 6. Лягушка — позвоночное животное, она живёт и в воде, и на суше. 7. У улитки есть внутренний скелет, как у человека. 8. Бабочка — одноклеточное существо, потому что у неё лёгкие и тонкие крылья.', answers: getTaskAnswerText(15) },
+                    { num: 15, theme: 'Животные', instruction: 'Отметь верные утверждения:', 
+                      text: '1. Все животные вытаптывают и уничтожают растения.<br>2. Животные рыхлят почву, обогащают её перегноем.<br>3. Животные помогают «переезжать» растениям.<br>4. Все животные нападают на человека и поэтому они опасны.<br>5. Животные опыляют цветки.<br>6. Животные наносят вред природе и уничтожают её.<br>7. Животные очищают природу.',
+                      statements: ['Все животные вытаптывают и уничтожают растения.', 'Животные рыхлят почву, обогащают её перегноем.', 'Животные помогают «переезжать» растениям.', 'Все животные нападают на человека и поэтому они опасны.', 'Животные опыляют цветки.', 'Животные наносят вред природе и уничтожают её.', 'Животные очищают природу.'],
+                      answers: getTaskAnswerText(16) },
+                    { num: 16, theme: 'Животные', instruction: 'Распредели животных по группам, вписывая их названия под нужные заголовки.', text: 'Список: рыба, амёба, кальмар, крот, инфузория-туфелька, бабочка.', answers: getTaskAnswerText(17) },
+                    { num: 17, theme: 'Насекомые', instruction: 'Выбери правильный вариант:', text: 'Насекомые – это животные, у которых … (шесть ног, восемь ног, шесть крыльев, огромные глаза)', answers: getTaskAnswerText(18) },
+                    { num: 18, theme: 'Насекомые', instruction: 'Найди лишнее слово и объясни, почему.', text: 'Слова: комар, бабочка, муравей, жук, паук, стрекоза, кузнечик.', answers: getTaskAnswerText(19) },
+                    { num: 19, theme: 'Насекомые', instruction: 'Напиши пропущенные слова «да» или «нет»:', text: '1. Тело насекомых состоит из трёх отделов. 2. У насекомых четыре ноги. 3. Брюшко с насечками. 4. У насекомых шесть крыльев.', answers: getTaskAnswerText(20) },
+                    { num: 20, theme: 'Насекомые', instruction: 'Каково положительное влияние насекомых на жизнь растений? (Отметь верные ответы)', 
+                      text: '1. Опыляют растения.<br>2. Повреждают органы растений.<br>3. Уничтожают вредителей.<br>4. Уничтожают больные растения.',
+                      statements: ['Опыляют растения.', 'Повреждают органы растений.', 'Уничтожают вредителей.', 'Уничтожают больные растения.'],
+                      answers: getTaskAnswerText(21) },
+                    { num: 21, theme: 'Животные', instruction: 'Выбери правильный вариант:', text: 'Какой главный признак у млекопитающих? (Имеют жабры / Откладывают яйца в шишки / Кормят детёнышей молоком / Живут в воде)', answers: getTaskAnswerText(22) },
+                    { num: 22, theme: 'Классификация', instruction: 'Выбери правильный вариант:', text: 'Что такое классификация? (Выращивание растений на грядке / Объединение организмов в группы по общим признакам / Наблюдение за животными в природе / Разделение животных по месту встречи)', answers: getTaskAnswerText(23) }
+                ];
+
+                function getTaskAnswerText(pageNum) {
+                    const ans = firstAnswers[pageNum];
+                    if (!ans) return '(не выполнено)';
+                    
+                    if (pageNum === 13 && ans.texts) {
+                        let a = ans.texts[0]?.value || '(пусто)';
+                        let b = ans.texts[1]?.value || '(пусто)';
+                        let v = ans.texts[2]?.value || '(пусто)';
+                        let g = ans.texts[3]?.value || '(пусто)';
+                        return `А) Одноклеточные животные – это животные, которые <b>${a}</b>.<br>` +
+                               `Б) Многоклеточные животные – это животные, которые <b>${b}</b>.<br>` +
+                               `В) Беспозвоночные животные – это животные, у которых <b>${v}</b>.<br>` +
+                               `Г) Позвоночные животные – это животные, у которых <b>${g}</b>.`;
+                    }
+                    
+                    if (pageNum === 14 && ans.texts) {
+                        let res = [];
+                        const prompts = ["Тело состоит из одной клетки, двигается с помощью ложноножек", "Есть позвоночник, гладкая кожа и длинные задние лапки, откладывает икру", "Нет позвоночника, тело разделено на сегменты, живёт в почве", "Есть позвоночник, плавники и чешуя, живёт в воде", "Это беспозвоночное морское животное. У него нет ног, зато есть щупальца с присосками..."];
+                        ans.texts.forEach((t, i) => {
+                            let val = t.value.trim() || '(пусто)';
+                            res.push(`${['А','Б','В','Г','Д'][i]}) «${prompts[i]}». Ответ: <b>${val}</b>`);
+                        });
+                        return res.join('<br>');
+                    }
+
+                    if (pageNum === 10 && ans.selects) {
+                        const stageNames = {
+                            "1": "набухание семени",
+                            "2": "появление корешка",
+                            "3": "развитие листьев",
+                            "4": "цветение",
+                            "5": "созревание новых семян"
+                        };
+                        let result = "<b>Правильный порядок:</b> 1 - набухание семени, 2 - появление корешка, 3 - развитие листьев, 4 - цветение, 5 - созревание новых семян.<br><br>";
+                        for (let i = 1; i <= 5; i++) {
+                            let stage = stageNames[i.toString()];
+                            let studentChoice = ans.selects[i.toString()] || "не выбрано";
+                            result += `• ${stage} — ${studentChoice}<br>`;
+                        }
+                        return result;
+                    }
+
+                    if (pageNum === 20 && ans.texts) {
+                        let result = [];
+                        ans.texts.forEach((t, index) => {
+                            let val = t.value.trim() || '(пусто)';
+                            result.push(`${index + 1}) <b>${val}</b>`);
+                        });
+                        return result.join('<br>');
+                    }
+
+                    if (ans.texts && ans.texts.some(t => t.group)) {
+                        const groups = {};
+                        ans.texts.forEach(t => {
+                            if (t.group) {
+                                if (!groups[t.group]) groups[t.group] = [];
+                                if (t.value.trim()) groups[t.group].push(t.value.trim());
+                            }
+                        });
+                        let result = [];
+                        const groupNames = {
+                            'kormyat': 'Кормят', 'lechit': 'Лечат', 'odevayut': 'Одевают',
+                            'kult': 'Культурные', 'dik': 'Дикорастущие',
+                            't16_1': 'Одноклеточные', 't16_2': 'Многоклеточные', 't16_3': 'Позвоночные', 't16_4': 'Беспозвоночные'
+                        };
+                        for (let key in groups) {
+                            let name = groupNames[key] || key;
+                            let vals = groups[key].length > 0 ? groups[key].join(', ') : '(пусто)';
+                            result.push(`<b>${name}:</b> ${vals}`);
+                        }
+                        return result.join('<br>');
+                    }
+
+                    if (pageNum === 12 && ans.texts) {
+                        const scrambled = ['ИРРПАОД', 'ОЗДУХВ', 'ВЧПАО', 'ДВОА'];
+                        let result = [];
+                        ans.texts.forEach((t, index) => {
+                            let val = t.value.trim() || '(пусто)';
+                            result.push(`${scrambled[index]} — <b>${val}</b>`);
+                        });
+                        return result.join(', ');
+                    }
+
+                    if (ans.texts) {
+                        let result = [];
+                        ans.texts.forEach((t, index) => {
+                            let val = t.value.trim() || '(пусто)';
+                            let label = ['Лишнее слово', 'Причина'][index] || (index + 1);
+                            result.push(`${label}: <b>${val}</b>`);
+                        });
+                        return result.join('<br>');
+                    }
+
+                    if (ans.checkboxes && Array.isArray(ans.checkboxes)) {
+                        let result = [];
+                        ans.checkboxes.forEach((cb, idx) => {
+                            let mark = cb.checked ? '✓' : '✗ (не выбрано)';
+                            let color = cb.checked ? '#2e7d32' : '#999';
+                            result.push(`<span style="color: ${color};">${idx + 1}. ${mark} ${cb.text}</span>`);
+                        });
+                        return result.join('<br>');
+                    }
+
+                    if (ans.radios) {
+                        const vals = [];
+                        for (let name in ans.radios) {
+                            if (ans.radios[name].value !== "") {
+                                vals.push(ans.radios[name].text);
+                            }
+                        }
+                        return vals.length > 0 ? vals.join(', ') : '(не выбрано)';
+                    } else if (ans.signs) {
+                        return ans.signs.map(s => s.task.replace('14_', '') + ') ' + s.current).join('; ');
+                    }
+                    return '(не выполнено)';
+                }
+
+                tasksInfo.forEach(task => {
+                    if (scores[task.num + 1] === 0) {
+                        let answerHtml = task.answers;
+                        if (task.num === 5 && firstAnswers[6] && firstAnswers[6].checkboxes) {
+                            const emojis = ['🍇', '🧅', '🥒', '🍅', '🥕', '🥔'];
+                            const names = ['виноград', 'лук', 'огурец', 'помидор', 'морковь', 'картофель'];
+                            let result = [];
+                            firstAnswers[6].checkboxes.forEach((cb, idx) => {
+                                let mark = cb.checked ? '✓ (отмечено)' : '✗ (не выбрано)';
+                                let color = cb.checked ? '#2e7d32' : '#999';
+                                result.push(`<span style="color: ${color}; font-size: 18px;">${emojis[idx]} ${names[idx]} — ${mark}</span>`);
+                            });
+                            answerHtml = result.join('<br>');
+                        }
+                        
+                        html += `
+                            <div style="margin-bottom: 25px; padding: 15px; border: 2px solid #c62828; border-radius: 8px; page-break-inside: avoid; background: #fff5f5;">
+                                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 1px solid #c62828; padding-bottom: 5px;">
+                                    <span style="font-weight: bold; color: #c62828; font-size: 18px;">Задание ${task.num}</span>
+                                    <span style="font-weight: bold; color: #3E2723;">Тема: «${task.theme}»</span>
+                                </div>
+                                <p style="margin: 0 0 5px 0; font-size: 14px; color: #00008B; font-weight: bold;">${task.instruction}</p>
+                                <p style="margin: 0 0 10px 0; font-size: 15px; font-style: italic;">${task.text}</p>
+                                <p style="margin: 0; font-size: 15px;"><strong style="color: #00008B;">Ответ ученика:</strong><br><span style="color: #c62828; font-weight: bold;">${answerHtml}</span></p>
+                            </div>
+                        `;
+                    }
+                });
+
+                pdfDiv.innerHTML = html;
+                document.body.appendChild(pdfDiv);
+
+                // Явное использование html2canvas с максимальными настройками совместимости
+                html2canvas(pdfDiv, { 
+                    scale: 2, 
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff'
+                }).then(canvas => {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const imgWidth = 210;
+                    const pageHeight = 297;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    let heightLeft = imgHeight;
+                    let position = 0;
+                    const imgData = canvas.toDataURL('image/png');
+
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+
+                    const fileName = `Контрольная_работа_${studentName.replace(/\s+/g, '_')}_${dateStr.replace(/\./g, '-')}.pdf`;
+                    pdf.save(fileName);
+
+                    // Очистка
+                    document.body.removeChild(pdfDiv);
+                    document.body.removeChild(overlay);
+                    btn.textContent = '✅ PDF сохранён!';
+                    setTimeout(() => { 
+                        btn.disabled = false; 
+                        btn.textContent = '📄 Отправка результата в PDF'; 
+                    }, 3000);
+                }).catch(err => {
+                    console.error('html2canvas error:', err);
+                    document.body.removeChild(pdfDiv);
+                    document.body.removeChild(overlay);
+                    btn.disabled = false;
+                    btn.textContent = '📄 Отправка результата в PDF';
+                    alert('Ошибка при создании PDF. Попробуйте ещё раз.');
+                });
+
+            } catch (e) {
+                console.error('PDF error:', e);
+                const existingOverlay = document.querySelector('div[style*="z-index: 100000"]');
+                if (existingOverlay) document.body.removeChild(existingOverlay);
+                btn.disabled = false;
+                btn.textContent = '📄 Отправка результата в PDF';
+                alert('Ошибка при создании PDF. Попробуйте ещё раз.');
+            }
+        }
+    </script>
+</body>
+</html>
